@@ -9,12 +9,10 @@ each with specific advantages and disadvantages.
 ElasticFDSG targets reservoir-scale problems: heterogeneous, anisotropic models on regular grids with extents from several hundred meters to a few kilometers,
 high-frequency sources, and receivers (geophones, DAS fibers) at depth. 3D simulations should run with sufficient accuracy and speed on a single machine.
 Since 3D problems require significant computational resources, this calls for a method with a good balance between accuracy and computational efficiency.
-For instance, a single scalar field on a ``1000 \times 1000 \times 1000`` grid stored in single precision already requires about 3.7 GB of memory,
-and in practice many fields and auxiliary variables must be stored at the same time.
 
 Finite-difference methods fulfill these criteria particularly well. They are based on simple local stencil operations, resulting in a single degree of freedom per grid point and compact memory requirements.
 Their structured grid layout allows a straightforward implementation and parallelization on GPUs.
-For elastic wave propagation, finite-difference methods are often implemented on staggered grids (Virieux, 1986) using the first-order velocity–stress formulation described below.
+For elastic wave propagation, finite-difference methods are often implemented on staggered grids (Virieux, 1986) using the first-order velocity–stress formulation.
 
 ## Velocity–stress formulation
 
@@ -30,7 +28,7 @@ The conservation of momentum and the time derivative of Hooke's law give a syste
 where ``\rho`` is the mass density, ``C_{ijkl}`` the stiffness tensor, ``f_i`` a body force density, and ``M_{ij}`` a moment tensor density (stress glut) representing a seismic source.
 Summation over repeated indices is implied.
 
-For orthorhombic media (and its special cases VTI and isotropic, see [Anisotropy](material.md)) with symmetry planes aligned to the coordinate axes, the stiffness tensor in Voigt notation has nine independent components:
+For orthorhombic media with symmetry planes aligned to the coordinate axes, the stiffness tensor in Voigt notation has nine independent components:
 
 ```math
 \mathbf{C} =
@@ -46,7 +44,7 @@ C_{13} & C_{23} & C_{33} & 0 & 0 & 0 \\
 
 ## 2D
 
-In 2D, the model is invariant along ``y`` (plane strain) and only the P–SV system in the ``x``–``z`` plane remains, with five unknowns:
+In 2D, only the P–SV system in the ``x``–``z`` plane remains, with five unknowns:
 
 ```math
 \begin{aligned}
@@ -57,8 +55,6 @@ In 2D, the model is invariant along ``y`` (plane strain) and only the P–SV sys
 \partial_t \sigma_{xz} &= C_{55} (\partial_x v_z + \partial_z v_x) - \partial_t M_{xz}.
 \end{aligned}
 ```
-
-A source in 2D is a line source, infinitely extended along ``y``. Its amplitude is therefore given per unit length.
 
 ## 3D
 
@@ -91,9 +87,3 @@ f_i(\mathbf{x}, t) = F_0 \, \hat{f}_i \, s(t) \, \delta(\mathbf{x} - \mathbf{x}_
 ```
 
 where ``M_0`` is the scalar seismic moment, ``\hat{M}_{ij}`` the moment tensor, ``F_0`` the force amplitude, ``\hat{f}_i`` the unit force direction, and ``s(t)`` the normalized source time function.
-How these terms are discretized is described in [Source Injection](source.md).
-
-## Conventions
-
-- The ``z`` axis points downward (depth). For double-couple sources, ``x`` points north and ``y`` east (Aki & Richards, 2002).
-- Units are SI: m, s, m/s, kg/m³, Pa, N·m.

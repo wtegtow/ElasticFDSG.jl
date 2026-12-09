@@ -1,4 +1,4 @@
-# Absorbing Boundaries
+# Boundaries
 
 ## Domain extension
 

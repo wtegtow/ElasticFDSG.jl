@@ -29,14 +29,14 @@ makedocs(;
             "Governing Equations"  => "theory/equations.md",
             "Anisotropy"           => "theory/material.md",
             "Discretization"       => "theory/scheme.md",
-            "Absorbing Boundaries" => "theory/boundaries.md",
+            "Boundaries"           => "theory/boundaries.md",
             "Source Injection"     => "theory/source.md",
-            "Receivers & DAS"      => "theory/receivers.md",
-            "References"           => "theory/references.md",
+            "Receivers"            => "theory/receivers.md",
         ],
         "Validation"          => "validation.md",
         "Migration from v1.0" => "migration.md",
         "API Reference"       => "reference.md",
+        "References"          => "references.md",
     ],
 )
 

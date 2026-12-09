@@ -1,6 +1,6 @@
 # Receivers
 
-Three types of receivers are available, all defined in the `receivers` section of the [configuration](config.md):
+Three types of receivers are available, all defined in the `receivers` section of the configuration:
 
 | Key             | Records |
 |:----------------|:--------|
@@ -8,10 +8,10 @@ Three types of receivers are available, all defined in the `receivers` section o
 | `das`           | axial strain rate along a fiber |
 | `snapshots`     | fields on the whole model or on planes at selected times |
 
-Each key holds a list, so any number of point sensor groups, fibers and snapshot groups can be combined. All of them are optional; omit a key, or leave `receivers` empty, if it is not needed.
+Each key holds a vector, so any number of point sensor groups, fibers and snapshot groups can be combined. All of them are optional; omit a key, if it is not needed.
 Receivers can be placed anywhere inside the physical domain, also between grid nodes. Field values are interpolated from the surrounding nodes (see [Receivers & DAS](../theory/receivers.md)).
 
-All receivers record at every time step. Velocities are recorded at the half time steps (`t_half`), stresses at the full time steps (`t_full`), see [Results](results.md).
+All receivers record at every time step. Velocities are recorded at the half time steps (`t_half`), stresses at the full time steps (`t_full`).
 
 ## Point sensors
 
@@ -46,18 +46,16 @@ Valid fields:
 
 ## DAS
 
-A DAS fiber is defined by the positions of its channels. ElasticFDSG connects neighboring channels with straight segments and records the strain rate along the local fiber direction, averaged over the gauge length.
-The fiber can follow any path, e.g. a deviated or horizontal well.
+A DAS fiber is defined by the positions of its channels. ElasticFDSG connects neighboring channels with straight segments and records the strain rate along the local fiber direction, integrated over the gauge length.
 
 | Key            | Type           | Description |
 |:---------------|:---------------|:------------|
 | `x`, `z`       | list of `Real` | Channel positions [m], in order along the fiber. |
 | `y`            | list of `Real` | 3D only. |
-| `gauge_length` | `Real`         | Gauge length ``L`` [m], between 0 and the fiber length. |
+| `gauge_length` | `Real`         | Gauge length ``L`` [m] |
 | `file`         | `String`       | Alternative to `x`, `y`, `z`: read the channel positions from a file. |
 
-- A fiber needs at least two channels.
-- The channels must be equally spaced along the fiber, with a tolerance of 10 %. The tolerance allows measured channel positions, but catches missing channels.
+- The channels must be equally spaced along the fiber (with some allowed tolerance).
 - Channels whose gauge window extends beyond an end of the fiber are set to `NaN`. These are roughly the first and last ``L / (2 \Delta s)`` channels, where ``\Delta s`` is the channel spacing.
 - The output is the strain rate in 1/s. Strain is obtained by integrating over time.
 
@@ -106,7 +104,7 @@ A snapshot group stores fields at selected times, interpolated onto the nodes of
     "fields" => ["vx", "vz"],
 )]
 
-# 3D: three planes through the source at 6 times
+# 3D: three planes at 6 times
 "snapshots" => [Dict(
     "region" => "planes",
     "planes" => Dict("x" => [1000.0], "y" => [1000.0], "z" => [1000.0]),
@@ -116,7 +114,6 @@ A snapshot group stores fields at selected times, interpolated onto the nodes of
 ```
 
 Every plane is stored as a separate snapshot group in the results.
-Snapshots are kept in host memory until the end of the simulation. Full 3D snapshots need ``n_x n_y n_z`` values per field and time, which adds up quickly; planes are much cheaper.
 
 ## Receivers from file
 
@@ -128,10 +125,8 @@ Point sensor and DAS positions can be read from a text file with the key `file`,
 ```
 
 - The file needs a header row with the column names `x` and `z` (and `y` in 3D). Further columns are ignored.
-- Files ending in `.csv` are comma-separated, all other files whitespace-separated.
 - Lines starting with `#` are comments.
 - A relative path refers to the current working directory.
-- A receiver cannot have both `file` and coordinates.
 
 ```text
 # geophones.csv

@@ -16,7 +16,7 @@ This choice is made for practical reasons: otherwise, for heterogeneous orthorho
 
 ## Update equations
 
-For a uniform grid with spacings ``\Delta x``, ``\Delta y``, ``\Delta z``, the discrete form of the [velocity–stress equations](equations.md) for the particle velocities is
+For a uniform grid with spacings ``\Delta x``, ``\Delta y``, ``\Delta z``, the discrete form of the velocity–stress equations for the particle velocities is
 
 ```math
 \begin{aligned}
@@ -52,8 +52,6 @@ On the staggered grid, a derivative is evaluated halfway between the nodes of th
 
 and analogously along ``y`` and ``z``. The operator uses ``2N`` points, and ``N`` is set by `spatial_derivative_order` (1–10).
 ``N = 1`` with ``c_1 = 1`` is the second-order scheme of Virieux (1986). For ``N \geq 2``, ElasticFDSG uses the least-squares optimized coefficients of Liu (2014),
-which minimize the dispersion error over a wide wavenumber range instead of maximizing the formal order of accuracy. For ``N = 2`` they are close to the classical fourth-order coefficients ``9/8`` and ``-1/24`` (Levander, 1988).
-
 Because the differences are taken over half a grid spacing, the truncation error is smaller than for the same operator on a co-located grid.
 
 ## Time integration
@@ -64,14 +62,7 @@ such as Runge–Kutta or Newmark methods, require storage of intermediate states
 
 ## Effective material parameters
 
-Since ``\rho`` and ``\mathbf{C}`` are defined at the integer grid points, effective values at the staggered positions are computed from the neighboring grid points:
-
-- **Density** at a velocity node: arithmetic mean of the two neighboring grid points, e.g., ``\rho_{(i-\frac{1}{2},j,k)} = \tfrac{1}{2}(\rho_{(i-1,j,k)} + \rho_{(i,j,k)})``.
-- **Shear moduli** at a shear stress node: harmonic mean of the four surrounding grid points, e.g.,
-  ```math
-  C_{55,(i-\frac{1}{2},j,k-\frac{1}{2})} = 4 \Big( \tfrac{1}{C_{55,(i-1,j,k-1)}} + \tfrac{1}{C_{55,(i,j,k-1)}} + \tfrac{1}{C_{55,(i-1,j,k)}} + \tfrac{1}{C_{55,(i,j,k)}} \Big)^{-1}.
-  ```
-- **Normal stresses** sit on the grid points and use ``C_{11}, \dots, C_{33}`` directly.
+Since ``\rho`` and ``\mathbf{C}`` are defined at the integer grid points, effective values at the staggered positions are computed from the neighboring grid points. Note that this introduces a non-physical smoothing of material discontinuities.
 
 ## Stability and dispersion
 
@@ -85,7 +76,7 @@ For the time increment, the Courant–Friedrichs–Lewy (CFL) condition (Courant
 \Delta t \leq \frac{\mathcal{C}}{c_{\max} \sum_{n=1}^{N} |c_n| \, \sqrt{\dfrac{1}{\Delta x^2} + \dfrac{1}{\Delta y^2} + \dfrac{1}{\Delta z^2}}},
 ```
 
-where ``c_{\max}`` is the maximum phase velocity of the model (see [Velocity bounds](material.md#Velocity-bounds)) and ``\mathcal{C} \leq 1`` the Courant number.
+where ``c_{\max}`` is the maximum phase velocity of the model and ``\mathcal{C} \leq 1`` the Courant number.
 ElasticFDSG uses ``\mathcal{C} = 0.85`` as a safety margin. If the given time step violates this condition, it is reduced automatically and a warning is printed.
 
 For the spatial discretization, a common rule of thumb is to use a fixed number of grid points per minimum wavelength ``\lambda_{\min}``:
@@ -100,12 +91,12 @@ ElasticFDSG prints a warning if the grid spacing exceeds ``v_{\min} / (n_\lambda
 
 These conditions impose rather strict limits on high-frequency wavelets in low-velocity media.
 For example, modeling a 200 Hz wavelet in a medium with a minimum velocity of 2000 m/s requires a grid spacing of about 1 m, i.e., 1000 grid points per kilometer and direction.
-One strategy to counteract this is the use of higher-order spatial operators. At some point, however, the error of the temporal discretization becomes dominant, which limits the benefit of increasing spatial accuracy.
+
 
 ## Off-grid interpolation
 
 Sources and receivers can be placed at arbitrary positions inside the physical domain. Field values at such positions are obtained by cubic Lagrange interpolation on the grid of the respective field,
-taking its staggered offset into account. Along one axis, a position ``x`` has the fractional grid index ``\xi`` on the grid of the field, and the four nodes ``i_0, \dots, i_0 + 3`` around ``\xi`` contribute with weights
+taking its staggered offset into account. Along one axis, a position ``x`` has staggered grid index ``\xi`` on the grid of the field, and the four nodes ``i_0, \dots, i_0 + 3`` around ``\xi`` contribute with weights
 
 ```math
 w_1 = -\frac{(r-1)(r-2)(r-3)}{6}, \quad
@@ -114,14 +105,11 @@ w_3 = -\frac{r(r-1)(r-3)}{2}, \quad
 w_4 = \frac{r(r-1)(r-2)}{6}, \qquad r = \xi - i_0.
 ```
 
-In 2D and 3D, the weights are tensor products of the 1D weights of every axis, so a value at an arbitrary position is a weighted sum over ``4^2 = 16`` or ``4^3 = 64`` grid nodes:
+In 2D and 3D, the weights are tensor products of the 1D weights of every axis:
 
 ```math
 f(\mathbf{x}) \approx \sum_{n} w_n \, f_{(I_n)}.
 ```
-
-A position that coincides with a grid node is reproduced exactly (``w = (0, 1, 0, 0)``). Near the edges of the grid, the stencil is shifted inward so that it only uses updated nodes.
-The same weights are used to read fields at receivers ([Receivers & DAS](receivers.md)) and, transposed, to distribute a source onto the grid ([Source Injection](source.md)).
 
 ## Time loop
 
@@ -132,5 +120,3 @@ One time step from ``t^{n}`` to ``t^{n+1}`` consists of:
 3. Record receivers: velocities at ``t^{n+1/2}``, stresses at ``t^{n}``.
 4. Update the stresses from ``t^{n}`` to ``t^{n+1}``, including the C-PML memory variables of the velocity derivatives.
 5. Inject a moment tensor source.
-
-All updates are local stencil operations and run in parallel on CPU threads or GPUs.

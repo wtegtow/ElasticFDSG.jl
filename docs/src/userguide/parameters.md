@@ -1,6 +1,6 @@
 # Choosing Parameters
 
-The accuracy, stability and cost of a simulation depend on a few parameters. This page gives practical guidance; the background is described in [Discretization](../theory/scheme.md#Stability-and-dispersion).
+The accuracy, stability and cost of a simulation depend on a few parameters. This page gives practical guidance.
 The summary printed before the simulation (`"verbose" => true`) shows the most important numbers, so a quick check is possible before a long run starts.
 
 ## Grid spacing
@@ -18,7 +18,6 @@ These values are a lower limit. Consider a finer grid if
 
 - waves travel over many wavelengths, since dispersion errors accumulate with distance,
 - a low `spatial_derivative_order` is used,
-- the high-frequency part of the wavelet matters: a Ricker wavelet has significant energy up to about ``2.5 f_{\mathrm{dom}}``.
 
 The required grid spacing determines the number of grid nodes and thus memory and runtime. Halving the grid spacing in 3D increases the number of nodes by a factor of 8 and, through the time step, the number of time steps by a factor of 2.
 
@@ -38,28 +37,15 @@ All receivers record at every time step, so the time step is also the sampling i
 ## Wavelet center
 
 The `wavelet_center` ``t_s`` should be at least ``1.25 / f_{\mathrm{dom}}``, so that the wavelet starts at zero amplitude. Otherwise, the truncated wavelet can cause artifacts.
-All arrival times are shifted by ``t_s``.
 
 ## Absorbing layers
 
 `pml_layer` sets the number of absorbing grid layers. Thicker layers absorb better but add grid nodes. 10–20 layers work well in most cases.
 
-For some anisotropic models, the PML is intrinsically unstable (see [Stability in anisotropic media](../theory/boundaries.md#Stability-in-anisotropic-media)). ElasticFDSG prints a warning if the model violates the stability conditions.
-In practice, sufficiently thick layers often attenuate the affected waves before they become unstable: in a strongly anisotropic layered VTI model, 10 layers led to an unstable simulation, while 25 layers remained stable.
+For some anisotropic models, the PML is intrinsically unstable. ElasticFDSG prints a warning if the model violates the stability conditions.
+In practice, sufficiently thick layers often attenuate the affected waves before they become unstable.
 The required thickness needs to be found empirically, e.g. by checking late snapshots for growing amplitudes near the boundaries.
 
 ## Simulation time
 
 The `end` time should be long enough for the slowest phase of interest to reach the receivers, but not longer: the runtime grows linearly with the number of time steps.
-Waves leaving the domain through absorbing boundaries do not return, but reflecting boundaries and slow phases trapped in low-velocity layers can keep energy in the model for a long time.
-
-## Checklist
-
-Before a long run, check the summary:
-
-- **Points per wavelength**: no warning, and enough for the propagation distance.
-- **CFL number**: below its maximum (the time step is reduced automatically otherwise).
-- **Memory (device)**: fits on the device, see [GPU & Performance](gpu.md#Memory).
-- **Warnings**: about the time step, the wavelet center or the PML stability.
-
-A short test run with a reduced `end` time shows the runtime per time step and allows an estimate for the full simulation.

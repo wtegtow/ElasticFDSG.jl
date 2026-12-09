@@ -14,6 +14,9 @@ function init_time(config::Config, domain::Domain, elastic::Elastic)
 
     t0   = tcfg["start"]
     tend = tcfg["end"]
+    if t0 >= tend
+        error("Time \"start\" ($t0) must be smaller than \"end\" ($tend)")
+    end
     dt   = tcfg["timestep"]
     
     c_fd        = diff_coeff(config["settings"]["spatial_derivative_order"])

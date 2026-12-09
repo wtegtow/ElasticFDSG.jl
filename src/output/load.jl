@@ -5,7 +5,7 @@ Load a results file written by `runsim` into a nested dictionary.
 
 ```julia
 results = load_results("output.h5")
-results["time"]["t"]                               # (nt)
+results["time"]["t_half"]                          # (nt)
 results["point_sensors"]["group_1"]["vx"]          # (nsensors, nt)
 results["das"]["fiber_1"]["strain_rate"]           # (nchannels, nt)
 results["snapshots"]["snapshot_1"]["fields"]["vx"] # (nx, nz, nsnap)

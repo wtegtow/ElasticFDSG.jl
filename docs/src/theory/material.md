@@ -12,20 +12,11 @@ These parameters are internally converted to the stiffness tensor at every grid 
 | 3D        | VTI          | ``V_{P0}, V_{S0}, \rho, \varepsilon, \delta, \gamma``                                         |
 | 3D        | orthorhombic | ``V_{P0}, V_{S0}, \rho, \varepsilon_1, \varepsilon_2, \gamma_1, \gamma_2, \delta_1, \delta_2, \delta_3`` |
 
-The layout of the model array is described in [Velocity Model](../userguide/velmod.md).
 
 ## 2D: VTI and isotropic media
 
-In 2D, only the ``x``–``z`` plane is modeled, which requires ``C_{11}``, ``C_{13}``, ``C_{33}`` and ``C_{55}``. With the Thomsen (1986) parameters
-
-```math
-V_{P0} = \sqrt{C_{33}/\rho}, \qquad
-V_{S0} = \sqrt{C_{55}/\rho}, \qquad
-\varepsilon = \frac{C_{11} - C_{33}}{2 C_{33}}, \qquad
-\delta = \frac{(C_{13} + C_{55})^2 - (C_{33} - C_{55})^2}{2 C_{33} (C_{33} - C_{55})},
-```
-
-the stiffness coefficients used by the solver are
+The most general 2D model is VTI, with symmetry planes aligned to the coordinate planes.
+The stiffness coefficients are related to the Thomsen parameter:
 
 ```math
 C_{33} = \rho V_{P0}^2, \qquad
@@ -39,24 +30,7 @@ An isotropic model sets ``\varepsilon = \delta = 0``.
 ## 3D: Orthorhombic media
 
 The most general 3D model is orthorhombic, with symmetry planes aligned to the coordinate planes.
-Following Tsvankin (1997), the superscripts of the anisotropy parameters denote the normal of the symmetry plane they refer to:
-
-```math
-\begin{aligned}
-V_{P0} &= \sqrt{C_{33}/\rho}, &
-V_{S0} &= \sqrt{C_{55}/\rho}, \\
-\varepsilon_1 &= \frac{C_{22} - C_{33}}{2 C_{33}}, &
-\varepsilon_2 &= \frac{C_{11} - C_{33}}{2 C_{33}}, \\
-\gamma_1 &= \frac{C_{66} - C_{55}}{2 C_{55}}, &
-\gamma_2 &= \frac{C_{66} - C_{44}}{2 C_{44}}, \\
-\delta_1 &= \frac{(C_{23} + C_{44})^2 - (C_{33} - C_{44})^2}{2 C_{33} (C_{33} - C_{44})}, &
-\delta_2 &= \frac{(C_{13} + C_{55})^2 - (C_{33} - C_{55})^2}{2 C_{33} (C_{33} - C_{55})}, \\
-\delta_3 &= \frac{(C_{12} + C_{66})^2 - (C_{11} - C_{66})^2}{2 C_{11} (C_{11} - C_{66})}.
-\end{aligned}
-```
-
-``V_{P0}`` is the vertical P-wave velocity and ``V_{S0}`` the vertical velocity of the S-wave polarized along ``x``.
-Inverting these definitions gives the stiffness coefficients used by the solver:
+The stiffness coefficients are related to the Tsvankin parameter:
 
 ```math
 \begin{aligned}
@@ -71,7 +45,7 @@ C_{12} &= \sqrt{2 C_{11} (C_{11} - C_{66})\, \delta_3 + (C_{11} - C_{66})^2} - C
 
 ## 3D: VTI and isotropic media
 
-VTI (vertical symmetry axis) and isotropic media are special cases of orthorhombic media. A 3D VTI model with Thomsen parameters ``\varepsilon``, ``\delta``, ``\gamma`` corresponds to
+VTI and isotropic media are special cases of orthorhombic media. A 3D VTI model with Thomsen parameters ``\varepsilon``, ``\delta``, ``\gamma`` corresponds to
 
 ```math
 \varepsilon_1 = \varepsilon_2 = \varepsilon, \qquad
@@ -80,7 +54,7 @@ VTI (vertical symmetry axis) and isotropic media are special cases of orthorhomb
 \delta_3 = 0,
 ```
 
-which gives ``C_{11} = C_{22}``, ``C_{44} = C_{55}`` and ``C_{12} = C_{11} - 2 C_{66}``. An isotropic model sets all anisotropy parameters to zero.
+An isotropic model sets all anisotropy parameters to zero.
 
 ## Velocity bounds
 
@@ -96,9 +70,3 @@ from the vertical axis. For the ``x``–``z`` plane:
 where the plus sign gives qP and the minus sign qSV. The ``y``–``z`` and ``x``–``y`` planes follow analogously with ``(C_{22}, C_{33}, C_{44}, C_{23})`` and ``(C_{11}, C_{22}, C_{66}, C_{12})``.
 In 3D, the SH velocities ``\sqrt{C_{44}/\rho}``, ``\sqrt{C_{55}/\rho}``, ``\sqrt{C_{66}/\rho}`` are included as well.
 Fluid regions (``V_{S0} \approx 0``) are ignored for the minimum velocity.
-
-## Storage of the stiffness tensors
-
-In heterogeneous models, the stiffness tensor must in principle be stored for every grid point, which requires up to nine arrays of the size of the grid plus the density.
-In practice, however, many grid points share identical material properties, such as in layered models or models composed of a moderate number of distinct rock types.
-To reduce memory consumption, only the unique stiffness tensors are stored, and each grid point holds an integer index to its stiffness tensor.

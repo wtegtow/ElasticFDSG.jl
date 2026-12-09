@@ -117,7 +117,7 @@ Both decrease with the source-channel distance r (choose several channel depths 
 begin
     depths = [620]
 
-    fig = Figure(size=(1500, 400 * length(depths)))
+    fig = Figure(size=(1000, 400))
     colors = [:green, :red, :cyan, :magenta, :olive]
     ana = (linewidth=2,)
     num = (color=:black, linestyle=:dash)
@@ -148,9 +148,10 @@ begin
             lines!(ax3, f, GL .* En[:, k]; num...)
         end
     end
-    Legend(fig[1:length(depths), 4],
+    Legend(fig[length(depths)+1, 1:3],
         [LineElement(; num...); LineElement(; color=:blue, ana...); [LineElement(; color=col, ana...) for col in colors]],
-        ["Numeric"; "Ricker"; ["GL = $GL m" for GL in gl[2:end]]])
+        ["Numeric"; "Ricker"; ["GL = $GL m" for GL in gl[2:end]]];
+        orientation=:horizontal, framevisible=false)
     save(joinpath(@__DIR__, "06_validation_das.png"), fig)
     display(fig)
 end

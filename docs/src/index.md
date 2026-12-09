@@ -15,13 +15,12 @@ in which sources, receivers and boundaries can be combined freely, from surface 
 ```
 
 !!! note
-    Version 1.1 changes the configuration format, e.g. `geophones` became `point_sensors` and DAS fibers are now given by their coordinates.
-    See [Migration from v1.0](migration.md) when updating.
+    Version 1.1 changes the configuration format. See [Migration from v1.0](migration.md) when updating.
 
 ## Features
 
 - 2D and 3D elastic forward modelling on regular grids.
-- Vendor-neutral CPU and GPU kernels (CUDA, Metal, AMDGPU, oneAPI) via [KernelAbstractions.jl](https://github.com/JuliaGPU/KernelAbstractions.jl).
+- Parallel CPU and GPU execution (CUDA, Metal, AMDGPU, oneAPI) via [KernelAbstractions.jl](https://github.com/JuliaGPU/KernelAbstractions.jl).
 - Spatial finite-difference operators of order 1-10.
 - Second-order leapfrog time integration.
 - Heterogeneous isotropic and VTI 2D models (Thomsen parameters).

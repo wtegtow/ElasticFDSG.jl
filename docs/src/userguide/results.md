@@ -1,7 +1,7 @@
 # Results
 
-After the simulation, [`runsim`](@ref) writes all results to the HDF5 file given by `output_file` in the [settings](config.md#Settings).
-[`load_results`](@ref) reads the file back into a nested `Dict`: HDF5 groups become dictionaries, datasets become arrays or values.
+After the simulation, [`runsim`](@ref) writes all results to the HDF5 file given by `output_file` in the settings.
+[`load_results`](@ref) reads the file back into a nested `Dict`:
 
 ```julia
 runsim(config, velmod)
@@ -57,50 +57,6 @@ results
         │   └── z                   (nz)
         └── fields
             └── <field>             (nx, nz, nsnap)
-```
-
-Groups without receivers are missing, e.g. `results["das"]` does not exist if no fiber was defined.
-
-## Time axes
-
-Due to the [staggered time integration](../theory/scheme.md#Time-integration), velocities and stresses are computed at different times:
-
-| Quantity                              | Time axis |
-|:--------------------------------------|:----------|
-| velocities (`vx`, `vy`, `vz`)          | `t_half`  |
-| stresses (`sxx`, …)                   | `t_full`  |
-| DAS strain rate                       | `t_half`  |
-
-Snapshots store their own `t_full` and `t_half` for the selected time steps.
-
-## Shapes
-
-| Data                      | 2D                    | 3D                         |
-|:--------------------------|:----------------------|:---------------------------|
-| point sensor field        | `(nsensors, nt)`      | `(nsensors, nt)`           |
-| DAS strain rate           | `(nchannels, nt)`     | `(nchannels, nt)`          |
-| full snapshot             | `(nx, nz, nsnap)`     | `(nx, ny, nz, nsnap)`      |
-| plane snapshot, ``x`` = const |                   | `(ny, nz, nsnap)`          |
-| plane snapshot, ``y`` = const |                   | `(nx, nz, nsnap)`          |
-| plane snapshot, ``z`` = const |                   | `(nx, ny, nsnap)`          |
-
-## Example
-
-```julia
-results = load_results("output.h5")
-
-# point sensors: vz of all sensors of the first group
-t  = results["time"]["t_half"]
-vz = results["point_sensors"]["group_1"]["vz"]           # (nsensors, nt)
-
-# DAS: strain rate against distance along the fiber
-das = results["das"]["fiber_1"]
-sr  = das["strain_rate"]                                 # (nchannels, nt), NaN at the ends
-s   = das["arc_length"]
-
-# snapshots: particle velocity magnitude
-snap = results["snapshots"]["snapshot_1"]
-vmag = sqrt.(snap["fields"]["vx"].^2 .+ snap["fields"]["vz"].^2)   # (nx, nz, nsnap)
 ```
 
 ## Reading results in Python
