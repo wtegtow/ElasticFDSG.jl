@@ -1,8 +1,9 @@
+.DS_Store
+.vscode
 /Manifest.toml
 /docs/Manifest.toml
 /test/Manifest.toml
+/examples/Manifest.toml
 /docs/build/
-.DS_Store
-/.vscode
-/dev
 /literature
+/dev

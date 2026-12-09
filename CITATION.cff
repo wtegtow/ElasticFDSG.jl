@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please consider citing it as below."
+title: "ElasticFDSG.jl: Simulating elastic wave propagation in 2D and 3D anisotropic media"
+authors:
+  - family-names: Tegtow
+    given-names: William
+    orcid: "https://orcid.org/0009-0002-4452-3076"
+license: MIT
+repository-code: "https://github.com/wtegtow/ElasticFDSG.jl"
+doi: 10.5281/zenodo.14752931
+type: software

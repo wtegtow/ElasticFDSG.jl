@@ -1,243 +1,162 @@
-# Configurations
+# Configuration
 
-Configurations are plain Julia dictionaries or paths to `.yaml` files that follow a fixed schema.
+A simulation is configured with a nested `Dict` or, equivalently, a YAML file. It has five sections:
 
-Top-level keys `"settings"`, `"time"`, `"source"`, `"boundaries"`, and `"receivers"` are all required.
-Within `"receivers"`, the `"geophones"`, `"das"` (and its `"x_aligned"` / `"y_aligned"` / `"z_aligned"`
-sub-lists), and `"snapshots"` entries are all optional — simply omit any that are not needed.
+| Section      | Content                                                         |
+|:-------------|:----------------------------------------------------------------|
+| `settings`   | dimension, device, precision, finite-difference order, output file |
+| `time`       | start, end and time step                                        |
+| `source`     | position, wavelet and mechanism, see [Source](source.md)       |
+| `boundaries` | `absorbing` or `reflecting` for each side, PML thickness        |
+| `receivers`  | point sensors, DAS fibers and snapshots, see [Receivers](receivers.md) |
 
----
+All five sections are required. Before the simulation starts, [`runsim`](@ref) checks that all required keys exist and have the right type, and stops with an error otherwise.
 
-## 2D configuration
+!!! warning "Unknown keys are ignored"
+    Keys that ElasticFDSG does not know are ignored without a warning. A misspelled optional key, e.g. `"point_sensor"` instead of `"point_sensors"`, therefore silently removes the receivers.
+
+## Example
+
+A complete 2D configuration:
 
 ```julia
-using ElasticFDSG
-
 config = Dict(
     "settings" => Dict(
-        "device" => "cpu",                     # "cpu" | "cuda" | "metal" | "amd" | "oneapi"
-        "precision" => "Float32",              # "Float32" | "Float64"
-        "spatial_derivative_order" => 4,       # stencil half-width 1–10
-        "verbose" => true,                     # print simulation summary and progress
-        "output_file" => "path/to/output.h5",  # must end in .h5
+        "dimension" => 2,
+        "device" => "cpu",
+        "precision" => Float32,
+        "spatial_derivative_order" => 4,
+        "verbose" => true,
+        "output_file" => "output.h5",
     ),
     "time" => Dict(
         "start" => 0.0,
         "end" => 1.0,
-        "timestep" => 0.001,                   # reduced automatically if CFL is violated
-    ),
-    "source" => Dict(
-        "dominant_frequency" => 30.0,          # [Hz]
-        "wavelet_type" => "ricker",            # "ricker" | "gauss1d"
-        "wavelet_center" => 0.05,              # peak time of the wavelet [s] (≥ 1.25/fdom)
-        "seismic_moment" => 1e9,               # scalar seismic moment M₀ [N·m]
-        "location" => Dict(
-            "x" => 500.0,
-            "z" => 500.0,
-        ),
-        "moment_tensor" => Dict(
-            "Mxx" => 0.0,
-            "Mxz" => 1.0,
-            "Mzz" => 0.0,
-        ),
-    ),
-    "boundaries" => Dict(
-        # "absorbing" | "none"
-        "xstart" => "absorbing", "xend" => "absorbing",
-        "zstart" => "none",      "zend" => "absorbing",     # reflecting top
-        "pml_layer" => 10,                                  
-    ),
-    "receivers" => Dict(
-        # Geophones — list of dicts with x,z locations
-        "geophones" => [
-            Dict("x" => 800.0, "z" => 300.0),
-            Dict("x" => 900.0, "z" => 300.0),
-            # add more here ...
-        ],
-
-        # DAS — axis-aligned strain-rate profiles
-        "das" => Dict(
-            # x_aligned: list of dicts for fibers running along x at fixed z
-            "x_aligned" => [
-                Dict("x" => Dict("start"=>100.0, "step"=>5.0, "end"=>900.0), "z"=>400.0),
-                # add more here ...
-            ],
-            # z_aligned: list of dicts for fibers running along z at fixed x 
-            "z_aligned" =>[
-                Dict("x" => 100.0, "z"=>Dict("start"=>100.0, "step"=>5.0, "end"=>900.0)),
-                # add more here ...
-            ],
-        ),
-        "snapshots" => Dict(
-            "times" => [0.25, 0.5, 0.75, 1.0],
-            "fields" => ["vx", "vz", "sxx", "sxz", "szz"],
-        ),
-    ),
-)
-```
-
-### Available snapshot field names (2D)
-
-| Name | Description |
-|------|-------------|
-| `"vx"` | Particle velocity, x-component |
-| `"vz"` | Particle velocity, z-component |
-| `"sxx"` | Normal stress $\sigma_{xx}$ |
-| `"szz"` | Normal stress $\sigma_{zz}$ |
-| `"sxz"` | Shear stress $\sigma_{xz}$ |
-
----
-
-## 3D configuration
-
-```julia
-using ElasticFDSG
-
-config = Dict(
-    "settings" => Dict(
-        "device" => "cuda",
-        "precision" => "Float32",
-        "spatial_derivative_order" => 4,
-        "verbose" => true,
-        "output_file" => "path/to/output.h5",
-    ),
-    "time" => Dict(
-        "start" => 0.0,
-        "end" => 0.8,
         "timestep" => 0.0005,
     ),
     "source" => Dict(
-        "dominant_frequency" => 40.0,
+        "dominant_frequency" => 30.0,
         "wavelet_type" => "ricker",
-        "wavelet_center" => 0.04,
-        "seismic_moment" => 1e10,
-        "location" => Dict(
-            "x" => 500.0,
-            "y" => 125.0,
-            "z" => 250.0,
-        ),
-        "moment_tensor" => Dict(
-            "Mxx" => -1.0, "Mxy" => 0.0, "Mxz" => 0.0,
-            "Myy" =>  0.0, "Myz" => 0.0, "Mzz" => 1.0,
+        "wavelet_center" => 0.05,
+        "location" => Dict("x" => 1500.0, "z" => 600.0),
+        "mechanism" => Dict(
+            "moment_tensor" => Dict(
+                "seismic_moment" => 1e13,
+                "Mxx" => 1.0,
+                "Mxz" => 0.0,
+                "Mzz" => 1.0,
+            ),
         ),
     ),
     "boundaries" => Dict(
-        "xstart" => "absorbing", "xend" => "absorbing",
-        "ystart" => "absorbing", "yend" => "absorbing",
-        "zstart" => "none",      "zend" => "absorbing",
-        "pml_layer" => 10,
+        "xstart" => "absorbing",
+        "xend" => "absorbing",
+        "zstart" => "reflecting",
+        "zend" => "absorbing",
+        "pml_layer" => 15,
     ),
     "receivers" => Dict(
-        "geophones" => [
-            Dict("x"=>950.0, "y"=>20.0, "z"=>250.0),
-            Dict("x"=>750.0, "y"=>20.0, "z"=>250.0),
-            Dict("x"=>550.0, "y"=>20.0, "z"=>250.0),
-            # add more here ...
-        ],
-        "das" => Dict(
-            "x_aligned" => [
-                Dict("x"=>Dict("start"=>0.0, "step"=>5.0, "end"=>500.0), "y"=>50.0, "z"=>500.0),
-                # add more here ...
-            ],
-            "y_aligned" => [
-                Dict("x"=>950.0, "y"=>Dict("start"=>0.0, "step"=>5.0, "end"=>500.0), "z"=>500.0)
-                # add more here ...
-            ],
-            "z_aligned" => [
-                Dict("x"=>950.0, "y"=>50.0, "z"=>Dict("start"=>0.0, "step"=>5.0, "end"=>500.0)),
-                Dict("x"=>250.0, "y"=>50.0, "z"=>Dict("start"=>0.0, "step"=>5.0, "end"=>500.0)),
-                # add more here ...
-            ],
-        ),
-        "snapshots" => Dict(
-            # one entry per centre point; each centre produces an XY-, XZ-, and YZ-plane snapshot
-            "plane_positions" => [
-                Dict("x"=>500.0, "y"=>125.0, "z"=>250.0),
-                Dict("x"=>250.0, "y"=>250.0, "z"=>250.0),
-                # ...
-            ],
-            "times" => [0.4, 0.8],
-            "fields" => ["vx", "vy", "vz"],
-        ),
+        "point_sensors" => [Dict(
+            "fields" => ["vx", "vz"],
+            "x" => collect(500.0:100.0:2500.0),
+            "z" => fill(0.0, 21),
+        )],
+        "snapshots" => [Dict(
+            "region" => "full",
+            "times" => [0.2, 0.4, 0.6],
+            "fields" => ["vx", "vz"],
+        )],
     ),
 )
-
 ```
 
-### Available snapshot field names (3D)
+A 3D configuration has the same structure, with the following additions:
 
-| Name | Description |
-|------|-------------|
-| `"vx"` / `"vy"` / `"vz"` | Particle velocity components |
-| `"sxx"` / `"syy"` / `"szz"` | Normal stress components |
-| `"sxy"` / `"sxz"` / `"syz"` | Shear stress components |
+- `"dimension" => 3`
+- a `"y"` coordinate for the source location and all receivers
+- the boundaries `"ystart"` and `"yend"`
+- the moment tensor components `"Mxy"`, `"Myy"` and `"Myz"`
 
----
+## YAML
 
-## Using a YAML file
-
-Instead of constructing the dict in Julia you can write a `.yaml` file and pass its path to `runsim`:
+The same configuration as a YAML file:
 
 ```yaml
-# config2d.yaml
 settings:
-    device: cpu
-    precision: Float32
-    spatial_derivative_order: 4
-    verbose: true
-    output_file: /path/to/output.h5
-
+  dimension: 2
+  device: cpu
+  precision: Float32
+  spatial_derivative_order: 4
+  verbose: true
+  output_file: output.h5
 time:
-    start: 0.0
-    end:   1.0
-    timestep: 0.001
-
+  start: 0.0
+  end: 1.0
+  timestep: 0.0005
 source:
-    dominant_frequency: 30
-    wavelet_type: ricker
-    wavelet_center: 0.05
-    seismic_moment: 1.0e9
-    location:
-        x: 500.0
-        z: 500.0
-    moment_tensor:
-        Mxx: 0.0
-        Mxz: 1.0
-        Mzz: 0.0
-
+  dominant_frequency: 30.0
+  wavelet_type: ricker
+  wavelet_center: 0.05
+  location: {x: 1500.0, z: 600.0}
+  mechanism:
+    moment_tensor: {seismic_moment: 1.0e13, Mxx: 1.0, Mxz: 0.0, Mzz: 1.0}
 boundaries:
-    xstart: absorbing
-    xend:   absorbing
-    zstart: none
-    zend:   absorbing
-    pml_layer: 10
-
+  xstart: absorbing
+  xend: absorbing
+  zstart: reflecting
+  zend: absorbing
+  pml_layer: 15
 receivers:
-    geophones:
-        - { x: 800.0, z: 300.0 }
-
-    das:
-        x_aligned:
-            - { x: { start: 100, step: 5, end: 900 }, z: 400 }
-        z_aligned: []
-
-    snapshots:
-        fields: ["vx", "vz"]
-        times:  [0.5, 1.0]
+  point_sensors:
+    - fields: [vx, vz]
+      file: geophones.csv
+  snapshots:
+    - region: full
+      times: [0.2, 0.4, 0.6]
+      fields: [vx, vz]
 ```
 
----
+```julia
+runsim("config.yaml", "model.npy")
+```
 
-## Stability and discretisation guidelines
+Long coordinate lists are easier to keep in a separate file, see [Receivers from file](receivers.md#Receivers-from-file).
 
-The solver automatically checks the **CFL condition** and reduces `dt` if necessary.
-For spatial discretisation, a common rule of thumb is:
+## Settings
 
-$$\Delta x \leq \frac{V_\mathrm{min}}{10 \, f_\mathrm{max}}$$
+| Key                        | Type             | Description |
+|:---------------------------|:-----------------|:------------|
+| `dimension`                | `Int`            | `2` or `3`. Must match the [velocity model](velmod.md). |
+| `device`                   | `String`         | `"cpu"`, `"cuda"`, `"metal"`, `"amd"` or `"oneapi"`, see [GPU & Performance](gpu.md). |
+| `precision`                | type or `String` | `Float32` or `Float64` (also as string, e.g. `"Float32"`). |
+| `spatial_derivative_order` | `Int`            | Half-stencil length ``N`` of the finite-difference operator, 1–10, see [Discretization](../theory/scheme.md#Spatial-derivatives). |
+| `verbose`                  | `Bool`           | Print a summary before and a progress bar during the simulation. |
+| `output_file`              | `String`         | Path of the HDF5 results file, see [Results](results.md). An existing file is overwritten. `"none"` writes no file. |
 
-where $V_\mathrm{min}$ is the minimum phase velocity in the model and $f_\mathrm{max}$ is the maximum
-frequency content of the wavelet.
+## Time
 
-The PML thickness should be at least 10 grid cells; thicker layers improve absorption.
-For strongly anisotropic media, PML instabilities may occur for certain parameter combinations —
-in such cases, increasing the PML thickness often mitigates the issue (see [Method](../method.md)).
+| Key        | Type   | Description |
+|:-----------|:-------|:------------|
+| `start`    | `Real` | Start time [s]. |
+| `end`      | `Real` | End time [s]. |
+| `timestep` | `Real` | Time step ``\Delta t`` [s]. Reduced automatically if it violates the stability (CFL) condition. |
+
+The stresses are computed at the times `start:dt:end`, the particle velocities half a time step later.
+All receivers record at every time step, so ``\Delta t`` is also the sampling interval of the output.
+
+## Boundaries
+
+| Key                  | Type     | Description |
+|:---------------------|:---------|:------------|
+| `xstart`, `xend`     | `String` | `"absorbing"` or `"reflecting"` |
+| `ystart`, `yend`     | `String` | 3D only |
+| `zstart`, `zend`     | `String` | `zstart` is the top of the model |
+| `pml_layer`          | `Int`    | Number of absorbing grid layers at each absorbing side. Required even if all sides are reflecting. |
+
+`start` refers to the side with the smallest coordinate, `end` to the side with the largest coordinate.
+Absorbing sides are surrounded by a convolutional PML outside the model, reflecting sides reflect incoming waves, see [Absorbing Boundaries](../theory/boundaries.md).
+
+## Types
+
+Numbers may be given as integers or floats; they are converted to the configured precision.
+Coordinate lists may be vectors or ranges, e.g. `collect(0:10:500)` or `0:10:500`.

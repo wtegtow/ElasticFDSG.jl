@@ -1,0 +1,25 @@
+# References
+
+- Aki, K., & Richards, P. G. (2002). *Quantitative Seismology* (2nd ed.). University Science Books.
+- Bécache, E., Fauqueux, S., & Joly, P. (2003). Stability of perfectly matched layers, group velocities and anisotropic waves. *Journal of Computational Physics*, 188(2), 399–433.
+- Bérenger, J.-P. (1994). A perfectly matched layer for the absorption of electromagnetic waves. *Journal of Computational Physics*, 114(2), 185–200.
+- Butcher, J. C. (2016). *Numerical Methods for Ordinary Differential Equations* (3rd ed.). Wiley.
+- Collino, F., & Tsogka, C. (2001). Application of the perfectly matched absorbing layer model to the linear elastodynamic problem in anisotropic heterogeneous media. *Geophysics*, 66(1), 294–307.
+- Courant, R., Friedrichs, K., & Lewy, H. (1967). On the partial difference equations of mathematical physics. *IBM Journal of Research and Development*, 11(2), 215–234.
+- Dean, T., Cuny, T., & Hartog, A. H. (2017). The effect of gauge length on axially incident P-waves measured using fibre optic distributed vibration sensing. *Geophysical Prospecting*, 65(1), 184–193.
+- Dumbser, M., & Käser, M. (2006). An arbitrary high-order discontinuous Galerkin method for elastic waves on unstructured meshes – II. The three-dimensional isotropic case. *Geophysical Journal International*, 167(1), 319–336.
+- Festa, G., & Vilotte, J.-P. (2005). The Newmark scheme as velocity–stress time-staggering: an efficient PML implementation for spectral element simulations of elastodynamics. *Geophysical Journal International*, 161(3), 789–812.
+- Kausel, E. (2006). *Fundamental Solutions in Elastodynamics: A Compendium*. Cambridge University Press.
+- Komatitsch, D., & Martin, R. (2007). An unsplit convolutional perfectly matched layer improved at grazing incidence for the seismic wave equation. *Geophysics*, 72(5), SM155–SM167.
+- Komatitsch, D., & Tromp, J. (1999). Introduction to the spectral element method for three-dimensional seismic wave propagation. *Geophysical Journal International*, 139(3), 806–822.
+- Levander, A. R. (1988). Fourth-order finite-difference P-SV seismograms. *Geophysics*, 53(11), 1425–1436.
+- Lindsey, N. J., Rademacher, H., & Ajo-Franklin, J. B. (2020). On the broadband instrument response of fiber-optic DAS arrays. *Journal of Geophysical Research: Solid Earth*, 125(2), e2019JB018145.
+- Liu, Y. (2014). Optimal staggered-grid finite-difference schemes based on least-squares for wave equation modelling. *Geophysical Journal International*, 197(2), 1033–1047.
+- Martin, R., Komatitsch, D., & Gedney, S. D. (2008). A variational formulation of a stabilized unsplit convolutional perfectly matched layer for the isotropic or anisotropic seismic wave equation. *Computer Modeling in Engineering & Sciences*, 37(3), 274–304.
+- Meza-Fajardo, K. C., & Papageorgiou, A. S. (2008). A nonconvolutional, split-field, perfectly matched layer for wave propagation in isotropic and anisotropic elastic media: stability analysis. *Bulletin of the Seismological Society of America*, 98(4), 1811–1836.
+- Moczo, P., Kristek, J., & Gális, M. (2014). *The Finite-Difference Modelling of Earthquake Motions: Waves and Ruptures*. Cambridge University Press.
+- Newmark, N. M. (1959). A method of computation for structural dynamics. *Journal of the Engineering Mechanics Division*, 85(3), 67–94.
+- Shi, P., Angus, D., Nowacki, A., Yuan, S., & Wang, Y. (2018). Microseismic full waveform modeling in anisotropic media with moment tensor implementation. *Surveys in Geophysics*, 39(4), 567–611.
+- Thomsen, L. (1986). Weak elastic anisotropy. *Geophysics*, 51(10), 1954–1966.
+- Tsvankin, I. (1997). Anisotropic parameters and P-wave velocity for orthorhombic media. *Geophysics*, 62(4), 1292–1309.
+- Virieux, J. (1986). P-SV wave propagation in heterogeneous media: Velocity-stress finite-difference method. *Geophysics*, 51(4), 889–901.
